@@ -91,6 +91,14 @@
       <default>false</default>
       <summary>Disable display state check</summary>
     </key>
+    <key type="b" name="restore-brightness">
+      <default>false</default>
+      <summary>Restore brightness</summary>
+    </key>
+    <key type="a{su}" name="last-set-brightness">
+      <default>[]</default>
+      <summary>Last set brightness per display</summary>
+    </key>
     <key type="b" name="verbose-debugging">
       <default>false</default>
       <summary>Verbose debugging</summary>
