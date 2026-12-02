@@ -63,6 +63,7 @@ let monitorChangeTimeout = null;
 let settingsSignals = {};
 let oldSettings = null;
 let monitorSignals = {};
+let lastSetBrightness = {};
 
 let syncing = false
 let pause_sync = false
@@ -108,6 +109,8 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
             QuickSettingsPanelMenuButton._indicators.insert_child_at_index(mainMenuButton, this.settings.get_double('position-system-indicator'));
         }
         if (mainMenuButton !== null) {
+            lastSetBrightness = this.settings.get_value('last-set-brightness').recursiveUnpack();
+
             /* connect all signals */
             this.connectSettingsSignals();
             this.connectMonitorChangeSignals();
@@ -221,6 +224,9 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
         };
         brightnessLog(this.settings, `display ${display.name}, current: ${display.current} => ${newValue / 100}, new brightness: ${newBrightness}, new value: ${newValue}`);
         display.current = newValue / 100;
+
+        lastSetBrightness[display.name] = newValue;
+        this.settings.set_value('last-set-brightness', new GLib.Variant('a{su}', lastSetBrightness));
 
         this.ddcWriteCollector(display.bus, writer);
     }
@@ -559,6 +565,10 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
         brightnessLog(this.settings, `added display to list ${JSON.stringify(display)}`);
         displays.push(display);
 
+        if (this.settings.get_boolean('restore-brightness') && lastSetBrightness[display.name] !== undefined) {
+            this.setBrightness(display, lastSetBrightness[display.name]);
+        }
+
         /* cheap way of reloading all display slider in the panel */
         this.reloadMenuWidgets();
     }
@@ -687,6 +697,7 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
             'show-sliders-in-submenu': this.settings.get_boolean('show-sliders-in-submenu'),
             'vcp-6b': this.settings.get_boolean('vcp-6b'),
             'vcp-10': this.settings.get_boolean('vcp-10'),
+            'restore-brightness': this.settings.get_boolean('restore-brightness'),
             'verbose-debugging': this.settings.get_boolean('verbose-debugging'),
             'ddcutil-sleep-multiplier': this.settings.get_double('ddcutil-sleep-multiplier'),
             'position-system-indicator': this.settings.get_double('position-system-indicator'),
@@ -697,6 +708,7 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
             'ddcutil-binary-path': this.settings.get_string('ddcutil-binary-path'),
             'decrease-brightness-shortcut': this.settings.get_strv('decrease-brightness-shortcut'),
             'increase-brightness-shortcut': this.settings.get_strv('increase-brightness-shortcut'),
+            'last-set-brightness': this.settings.get_value('last-set-brightness').recursiveUnpack(),
         };
         return out;
     }
@@ -759,6 +771,9 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
             }),
             verbose_debugging: this.settings.connect('changed::verbose-debugging', () => {
                 this.reloadExtension();
+            }),
+            last_set_brightness: this.settings.connect('changed::last-set-brightness', () => {
+                lastSetBrightness = this.settings.get_value('last-set-brightness').recursiveUnpack();
             }),
         };
     }

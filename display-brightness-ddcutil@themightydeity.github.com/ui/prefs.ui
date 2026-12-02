@@ -157,6 +157,12 @@
           </object>
         </child>
         <child>
+          <object class="AdwSwitchRow" id="restore_brightness_row">
+            <property name="title" translatable="yes">Restore Brightness</property>
+            <property name="subtitle" translatable="yes">Restore monitor brightness on load, including on wake or hotplug</property>
+          </object>
+        </child>
+        <child>
           <object class="AdwSwitchRow" id="verbose_debugging_row">
             <property name="title" translatable="yes">Verbose debugging</property>
           </object>
