@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-display-brightness-ddcutil\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 21:25+0200\n"
+"POT-Creation-Date: 2026-12-02 17:19+0100\n"
 "PO-Revision-Date: 2023-11-26 12:05+0100\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@tuta.io>\n"
 "Language-Team: Spanish\n"
@@ -122,8 +122,8 @@ msgstr "Desactivar la comprobación del estado de la pantalla"
 
 #: display-brightness-ddcutil@themightydeity.github.com/ui/prefs.ui:156
 msgid ""
-"Disables the check for the display power state before changing brightness, "
-"might help in detecting more displays"
+"Disables the check for the display power state before adding, might help in "
+"detecting more displays and speeds up init"
 msgstr ""
 
 #: display-brightness-ddcutil@themightydeity.github.com/ui/prefs.ui:161
@@ -159,20 +159,20 @@ msgstr "Pulse Esc para cancelar el atajo del teclado."
 msgid "Initializing"
 msgstr "Inicializando"
 
-#: display-brightness-ddcutil@themightydeity.github.com/extension.js:301
+#: display-brightness-ddcutil@themightydeity.github.com/extension.js:303
 msgid "Settings"
 msgstr "Configuración"
 
-#: display-brightness-ddcutil@themightydeity.github.com/extension.js:310
+#: display-brightness-ddcutil@themightydeity.github.com/extension.js:312
 msgid "Reload"
 msgstr "Recargar"
 
-#: display-brightness-ddcutil@themightydeity.github.com/extension.js:327
-#: display-brightness-ddcutil@themightydeity.github.com/extension.js:331
+#: display-brightness-ddcutil@themightydeity.github.com/extension.js:329
+#: display-brightness-ddcutil@themightydeity.github.com/extension.js:333
 msgid "All"
 msgstr "Todos"
 
-#: display-brightness-ddcutil@themightydeity.github.com/extension.js:600
+#: display-brightness-ddcutil@themightydeity.github.com/extension.js:598
 msgid "Internal"
 msgstr ""
 
