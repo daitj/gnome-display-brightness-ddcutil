@@ -529,15 +529,11 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
 
     displayInGoodState(ddcutilResponse) {
         const ddcutilResponseArray = getVCPInfoAsArray(ddcutilResponse)
-        let displayInGoodState = true;
-        if (!this.settings.get_boolean('disable-display-state-check')) {
-            /*
-                D6 = Power mode
-                x01 = DPM: On,  DPMS: Off
-            */
-            displayInGoodState = ddcutilResponseArray.length >= 4 && ddcutilResponseArray[3] === 'x01';
-        }
-        return displayInGoodState
+        /*
+            D6 = Power mode
+            x01 = DPM: On,  DPMS: Off
+        */
+        return ddcutilResponseArray.length >= 4 && ddcutilResponseArray[3] === 'x01';
     }
 
     displayValidate(ddcutilResponse) {
@@ -640,17 +636,20 @@ export default class DDCUtilBrightnessControlExtension extends Extension {
     }
 
     async addDisplayToPanelIfItIsOn(displayBus, displayName) {
-        /* check if display is on or not */
-        await this.ddcutilCommandLine('D6', displayBus, async ddcutilResponsePowerMode => {
-            brightnessLog(this.settings, `ddcutil display power state for bus: ${displayBus} is: ${ddcutilResponsePowerMode.replace(/\n+$/, '')}`);
-            /* only add display to list if ddc communication is supported with the bus*/
-            if (this.displayValidate(ddcutilResponsePowerMode) &&
-                this.displayInGoodState(ddcutilResponsePowerMode)) {
-                // start with an ERR, so that the getDdcutilResponse will directly call
-                // move to call with index 0
-                await this.getDdcutilResponse(displayBus, displayName, -1, "VCP 0 ERR")
-            }
-        });
+        if (!this.settings.get_boolean('disable-display-state-check')) {
+            /* check if display is on or not */
+            await this.ddcutilCommandLine('D6', displayBus, async ddcutilResponsePowerMode => {
+                brightnessLog(this.settings, `ddcutil display power state for bus: ${displayBus} is: ${ddcutilResponsePowerMode.replace(/\n+$/, '')}`);
+                /* only add display to list if ddc communication is supported with the bus*/
+                if (!(this.displayValidate(ddcutilResponsePowerMode) && this.displayInGoodState(ddcutilResponsePowerMode))) {
+                    return;
+                }
+            });
+        }
+
+        // start with an ERR, so that the getDdcutilResponse will directly call
+        // move to call with index 0
+        await this.getDdcutilResponse(displayBus, displayName, -1, "VCP 0 ERR");
     }
 
     async getDisplaysInfoAsync() {
