@@ -19,23 +19,28 @@ export async function spawnWithCallback(settings, argv, callback) {
     try {
         const proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
 
-        await proc.communicate_utf8_async(null, null, async (proc, res)=>{
-            const [, stdout, stderr] = proc.communicate_utf8_finish(res);
-            if (proc.get_successful()) {
-                await callback(stdout);
-            } else {
-                /*
-                    errors from ddcutil (like monitor not found) were actually in stdout
-                    only the process return code was 1
-                */
-                if (stderr)
-                    await callback(stderr);
-                else if (stdout)
+        await new Promise((resolve, reject) => proc.communicate_utf8_async(null, null, async (proc, res)=>{
+            try {
+                const [, stdout, stderr] = proc.communicate_utf8_finish(res);
+                if (proc.get_successful()) {
                     await callback(stdout);
-                else 
-                    await callback("");
+                } else {
+                    /*
+                        errors from ddcutil (like monitor not found) were actually in stdout
+                        only the process return code was 1
+                    */
+                    if (stderr)
+                        await callback(stderr);
+                    else if (stdout)
+                        await callback(stdout);
+                    else 
+                        await callback("");
+                }
+                resolve();
+            } catch (e) {
+                reject(e);
             }
-        });
+        }));
         
     } catch (e) {
         brightnessLog(settings, e);
