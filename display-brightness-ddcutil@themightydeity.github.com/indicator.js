@@ -219,7 +219,7 @@ export const SingleMonitorSliderAndValueForStatusAreaMenu = class SingleMonitorS
     constructor(settings, displayName, currentValue, onSliderChange) {
         super();
         this._settings = settings;
-        this._displayName = displayName;
+        this.displayName = displayName;
         this._currentValue = currentValue;
         this._onSliderChange = onSliderChange;
         /* OSD is never shown by default */
@@ -229,7 +229,7 @@ export const SingleMonitorSliderAndValueForStatusAreaMenu = class SingleMonitorS
     }
 
     _init() {
-        this.NameContainer = new PopupMenu.PopupMenuItem(this._displayName, {
+        this.NameContainer = new PopupMenu.PopupMenuItem(this.displayName, {
             hover: false,
             reactive: false,
             can_focus: false,
